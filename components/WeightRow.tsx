@@ -34,8 +34,12 @@ export function WeightRow({
             </span>
           )}
           {hasEnergyData ? (
-            <span className="rounded-full bg-mint px-2.5 py-1 text-xs font-semibold tabular-nums text-white">
-              {deficit} deficit
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums text-white dark:text-background ${
+                deficit >= 0 ? "bg-mint-ink" : "bg-peach-ink"
+              }`}
+            >
+              {deficit >= 0 ? `${deficit} deficit` : `${-deficit} surplus`}
             </span>
           ) : (
             <span className="rounded-full bg-peach/15 px-2 py-0.5 text-[11px] font-semibold text-peach-ink">

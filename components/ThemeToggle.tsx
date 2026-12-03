@@ -55,11 +55,11 @@ export function ThemeToggle() {
       </span>
       <span
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${
-          isDark ? "bg-mint" : "bg-track"
+          isDark ? "bg-mint-ink" : "bg-track"
         }`}
       >
         <span
-          className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 motion-reduce:transition-none ${
+          className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow dark:bg-background transition-transform duration-200 motion-reduce:transition-none ${
             isDark ? "translate-x-5" : ""
           }`}
         />

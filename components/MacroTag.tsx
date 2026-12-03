@@ -5,6 +5,7 @@ const STYLES = {
 } as const;
 
 const ABBR = { carbs: "C", protein: "P", fat: "F" } as const;
+const NAMES = { carbs: "carbs", protein: "protein", fat: "fat" } as const;
 
 export function MacroTag({
   kind,
@@ -17,7 +18,13 @@ export function MacroTag({
     <span
       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap ${STYLES[kind]}`}
     >
-      {ABBR[kind]} {value}
+      {/* looks like "C 27.5", screen readers hear "carbs 27.5 g" */}
+      <span aria-hidden>
+        {ABBR[kind]} {value}
+      </span>
+      <span className="sr-only">
+        {NAMES[kind]} {value} g
+      </span>
     </span>
   );
 }
