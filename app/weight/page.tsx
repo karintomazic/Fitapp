@@ -48,7 +48,7 @@ export default async function Weight() {
   const displayRows = [...rows].reverse(); // newest first
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
       <h1 className="font-display text-2xl font-semibold">Weight</h1>
 
       <div className="glass rounded-3xl p-4">
@@ -102,6 +102,6 @@ export default async function Weight() {
           ))}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

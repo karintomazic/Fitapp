@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 /* Mint & peach glass. Frosted cards over a soft mint-to-peach gradient. */
+/* The -ink colours and --muted are dark enough (light theme) or light enough
+   (dark theme) for 4.5:1 text contrast on every background in the app,
+   including the tinted pills. The Storybook axe tests check this. */
 :root {
   --bg-from: #dcf0e7;
   --bg-via: #f5f2ea;
   --bg-to: #fbe2d3;
   --background: #f5f2ea;
   --foreground: #23332d;
-  --muted: #6b7a74;
+  --muted: #56625d;
   --glass: rgb(255 255 255 / 0.55);
   --glass-strong: rgb(255 255 255 / 0.75);
   --glass-border: rgb(255 255 255 / 0.85);
   --track: rgb(35 51 45 / 0.1);
   --shadow: rgb(60 110 95 / 0.22);
   --mint: #4aa58c;
-  --mint-ink: #2f7a65;
+  --mint-ink: #286856;
   --peach: #ec7f62;
-  --peach-ink: #b85d40;
+  --peach-ink: #8f4832;
   --amber: #e2b25a;
-  --amber-ink: #8f6a1f;
+  --amber-ink: #7b5b1b;
   --scrollbar-thumb: rgb(35 51 45 / 0.2);
 }
 
@@ -38,7 +41,7 @@
   --bg-to: #3a2620;
   --background: #13221e;
   --foreground: #eaf3ef;
-  --muted: #9fb5ac;
+  --muted: #cad6d1;
   --glass: rgb(255 255 255 / 0.08);
   --glass-strong: rgb(255 255 255 / 0.12);
   --glass-border: rgb(255 255 255 / 0.14);
@@ -46,11 +49,11 @@
   --shadow: rgb(0 0 0 / 0.45);
   --bar: rgb(24 44 38 / 0.92);
   --mint: #4fb497;
-  --mint-ink: #8fe0c7;
+  --mint-ink: #99e3cc;
   --peach: #f2937a;
-  --peach-ink: #f7b29f;
+  --peach-ink: #fad2c7;
   --amber: #e8bf6e;
-  --amber-ink: #f3d595;
+  --amber-ink: #f7e2b5;
   --scrollbar-thumb: rgb(255 255 255 / 0.2);
 }
 
@@ -133,18 +136,23 @@ body::before {
     color: var(--muted);
   }
   &:focus-visible {
-    outline: 2px solid var(--mint);
+    outline: 2px solid var(--mint-ink);
     outline-offset: 1px;
   }
 }
 
+/* mint-ink, not mint: white text on the lighter mint is too faint to read.
+   In dark mode mint-ink turns light, so the text turns dark. */
 @utility btn-primary {
   border-radius: 9999px;
-  background: var(--mint);
+  background: var(--mint-ink);
   padding: 0.6rem 1.1rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: #fff;
+  &:where([data-theme="dark"] *) {
+    color: var(--background);
+  }
   &:active {
     filter: brightness(0.95);
   }

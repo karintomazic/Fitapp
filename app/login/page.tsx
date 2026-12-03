@@ -12,14 +12,14 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 px-4 py-12">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 px-4 py-12">
       <div>
         <h1 className="font-display text-3xl font-semibold">Fitapp</h1>
         <p className="mt-1 text-sm text-muted">Enter your password to continue.</p>
       </div>
 
       {message && (
-        <p className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
+        <p role="alert" className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
           {message}
         </p>
       )}
@@ -40,6 +40,6 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
           Log in
         </button>
       </form>
-    </div>
+    </main>
   );
 }

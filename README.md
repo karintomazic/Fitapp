@@ -40,6 +40,7 @@ Database migrations run on every production deploy, so a fresh copy sets itself 
 - **Drizzle ORM** with **Postgres** on Neon
 - **Tailwind CSS v4**
 - Deployed on **Vercel**
+- Tested with **Vitest**, **React Testing Library**, **Storybook** and **Playwright**, with **axe** accessibility checks
 
 ## Key decisions
 
@@ -80,3 +81,25 @@ npm run dev          # http://localhost:3000
 
 On Vercel you don't need to run `db:migrate` yourself. Every production deploy runs
 any new migrations before it builds, and skips the ones that already ran.
+
+## Tests
+
+```bash
+npm test             # unit, component and Storybook tests (Vitest)
+npm run test:e2e     # page tests in a real browser (Playwright)
+npm run storybook    # browse every component at http://localhost:6006
+```
+
+- **Unit tests** cover the logic: local dates and time zones, macros per gram,
+  decimal input, the login cookie and the Apple Watch sync route.
+- **Component tests** (React Testing Library) cover the parts with behaviour: the
+  dark mode switch, the sync key generator and the refresh when the app reopens.
+- **Storybook** has a story for every component, in light and dark mode. Each story
+  is also a test: it renders in Chromium and axe fails it on any accessibility problem,
+  colour contrast included.
+- **Playwright** opens the public pages (welcome, setup guide, login) on desktop and
+  phone sizes, runs axe on them in both themes, and checks that private pages
+  redirect and the sync rejects requests without a key. It never logs in, so it
+  never touches the database.
+
+The first time, download the test browser with `npx playwright install chromium`.

@@ -62,7 +62,7 @@ export default async function Home() {
   ) as Record<MealType, typeof entries>;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl leading-tight font-semibold">
@@ -207,7 +207,7 @@ export default async function Home() {
           </button>
         </form>
       </details>
-    </div>
+    </main>
   );
 }
 

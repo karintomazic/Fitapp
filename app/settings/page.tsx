@@ -65,20 +65,20 @@ export default async function Settings({
   let message = null;
   if (hasGoalError) {
     message = (
-      <p className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
+      <p role="alert" className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
         Fill in all four daily goals with a number above 0.
       </p>
     );
   } else if (isSaved) {
     message = (
-      <p className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-medium text-mint-ink">
+      <p role="status" className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-medium text-mint-ink">
         Settings saved.
       </p>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
       <h1 className="font-display text-2xl font-semibold">Settings</h1>
 
       {message}
@@ -156,10 +156,10 @@ export default async function Settings({
             />
           </div>
           <p className="mt-3 text-xs text-muted">
-            Your saved macros add up to
+            Your saved macros add up to{" "}
             <span className="font-semibold text-foreground">
               {macroKcal.toLocaleString("en")} kcal
-            </span>
+            </span>{" "}
             a day.
           </p>
         </section>
@@ -177,6 +177,6 @@ export default async function Settings({
           Log out
         </button>
       </form>
-    </div>
+    </main>
   );
 }

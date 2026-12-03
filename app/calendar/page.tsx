@@ -137,7 +137,7 @@ export default async function Calendar({
   const canGoNext = nextMonth <= currentMonth;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-32">
       <header className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">{monthLabel(month)}</h1>
         <div className="flex gap-1.5">
@@ -260,7 +260,7 @@ export default async function Calendar({
           </dl>
         )}
       </section>
-    </div>
+    </main>
   );
 }
 
@@ -291,7 +291,7 @@ function DayCell({
 
   const dots = (
     <span className="flex h-1.5 gap-0.5" aria-hidden>
-      {deficit && <i className={`h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white" : "bg-mint"}`} />}
+      {deficit && <i className={`h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white dark:bg-background" : "bg-mint"}`} />}
       {overGoal && <i className="h-1.5 w-1.5 rounded-full bg-peach" />}
       {weighed && <i className="h-1.5 w-1.5 rounded-full bg-amber" />}
     </span>
@@ -299,7 +299,7 @@ function DayCell({
 
   if (isFuture) {
     return (
-      <span className="flex aspect-[1/1.1] flex-col items-center justify-center gap-1 rounded-xl text-sm font-semibold tabular-nums opacity-35">
+      <span className="flex aspect-[1/1.1] flex-col items-center justify-center gap-1 rounded-xl text-sm font-semibold tabular-nums text-muted">
         {label}
         <span className="h-1.5" />
       </span>
@@ -314,11 +314,11 @@ function DayCell({
       aria-current={isSelected ? "date" : undefined}
       className={`flex aspect-[1/1.1] flex-col items-center justify-center gap-1 rounded-xl text-sm font-semibold tabular-nums ${
         isSelected
-          ? "bg-mint text-white"
+          ? "bg-mint-ink text-white dark:text-background"
           : day.hasFood || day.hasEnergy
             ? "bg-glass-strong"
             : ""
-      } ${isToday && !isSelected ? "ring-2 ring-mint ring-inset" : ""}`}
+      } ${isToday && !isSelected ? "ring-2 ring-mint-ink ring-inset" : ""}`}
     >
       {label}
       {dots}

@@ -80,7 +80,7 @@ export function Nav() {
   if (pathname === "/login" || pathname.startsWith("/welcome")) return null;
 
   return (
-    <nav className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 px-4">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 px-4">
       <div className="glass-bar mx-auto flex max-w-md items-center rounded-full p-1.5">
         <div
           className="relative grid flex-1"
@@ -89,7 +89,7 @@ export function Nav() {
           {activeIndex !== -1 && (
             <span
               aria-hidden
-              className="absolute inset-y-0 rounded-full bg-mint transition-[left] duration-300 ease-out motion-reduce:transition-none"
+              className="absolute inset-y-0 rounded-full bg-mint-ink transition-[left] duration-300 ease-out motion-reduce:transition-none"
               style={{
                 left: `${activeIndex * tabWidth}%`,
                 width: `${tabWidth}%`,
@@ -106,7 +106,7 @@ export function Nav() {
                 aria-label={label}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex h-11 items-center justify-center rounded-full transition-colors duration-300 ${
-                  isActive ? "text-white" : "text-muted"
+                  isActive ? "text-white dark:text-background" : "text-muted"
                 }`}
               >
                 <svg

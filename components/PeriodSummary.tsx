@@ -31,8 +31,8 @@ export function PeriodSummary({
         </span>
       )}
       <span
-        className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums text-white ${
-          deficit >= 0 ? "bg-mint" : "bg-peach"
+        className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums text-white dark:text-background ${
+          deficit >= 0 ? "bg-mint-ink" : "bg-peach-ink"
         }`}
       >
         {deficit >= 0 ? `${deficit} deficit` : `${-deficit} surplus`}
