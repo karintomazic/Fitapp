@@ -124,13 +124,19 @@ export default async function Home() {
         </div>
 
         <dl className="mt-4 grid grid-cols-3 gap-2">
-          <Stat label="Burned" value={burnedKcal} />
+          {/* before the first sync of the day burned is unknown, not 0, so
+              there's no deficit to show yet (the Calendar does the same) */}
+          <Stat label="Burned" value={energy ? burnedKcal : null} />
           <Stat label="Eaten" value={consumedKcal} />
-          <Stat
-            label={deficit >= 0 ? "Deficit" : "Surplus"}
-            value={Math.abs(deficit)}
-            tone={deficit >= 0 ? "text-mint-ink" : "text-peach-ink"}
-          />
+          {energy ? (
+            <Stat
+              label={deficit >= 0 ? "Deficit" : "Surplus"}
+              value={Math.abs(deficit)}
+              tone={deficit >= 0 ? "text-mint-ink" : "text-peach-ink"}
+            />
+          ) : (
+            <Stat label="Deficit" value={null} />
+          )}
         </dl>
       </section>
 
@@ -202,14 +208,14 @@ function Stat({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | null; // null shows a dash
   tone?: string;
 }) {
   return (
     <div>
       <dt className="eyebrow">{label}</dt>
       <dd className={`font-display text-lg font-semibold tabular-nums ${tone ?? ""}`}>
-        {value.toLocaleString("en")}
+        {value === null ? "–" : value.toLocaleString("en")}
       </dd>
     </div>
   );

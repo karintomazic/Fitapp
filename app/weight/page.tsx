@@ -78,13 +78,15 @@ export default async function Weight() {
               className="field mt-1 w-full"
             />
           </label>
-          <button
-            type="submit"
-            className="btn-primary"
-          >
+          <button type="submit" className="btn-primary">
             Save
           </button>
         </form>
+        {todayWeight && (
+          <p className="mt-2 text-xs text-muted">
+            To remove a weight, empty its field and save.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

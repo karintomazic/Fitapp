@@ -96,7 +96,8 @@ export async function logFood(formData: FormData) {
   const grams = Number(formData.get("grams"));
   const meal = String(formData.get("meal") ?? "");
 
-  if (!Number.isFinite(foodId) || !Number.isFinite(grams) || grams <= 0) {
+  // at least 1 g after rounding, so 0.3 doesn't become an empty 0 g entry
+  if (!Number.isFinite(foodId) || !Number.isFinite(grams) || Math.round(grams) < 1) {
     return;
   }
   if (!mealEnum.enumValues.includes(meal as MealType)) {
@@ -135,43 +136,39 @@ export async function deleteFoodEntry(formData: FormData) {
   revalidatePath("/");
 }
 
-// Blank fields mean "leave unchanged" rather than "clear" — the morning
-// weight is often logged hours before the evening one.
+// The form shows today's saved weights, so whatever is in a field when it's
+// saved is what's kept: an emptied field removes that weight, and with both
+// empty the day is removed.
+function weightField(formData: FormData, field: string) {
+  const raw = String(formData.get(field) ?? "").trim();
+  return raw === "" ? null : parseDecimal(raw);
+}
+
+function isValidWeight(kg: number | null) {
+  return kg === null || (Number.isFinite(kg) && kg > 0);
+}
+
 export async function logWeight(formData: FormData) {
   await requireSession();
 
-  const morningRaw = String(formData.get("morningKg") ?? "").trim();
-  const eveningRaw = String(formData.get("eveningKg") ?? "").trim();
-  const morningKg = morningRaw === "" ? undefined : parseDecimal(morningRaw);
-  const eveningKg = eveningRaw === "" ? undefined : parseDecimal(eveningRaw);
-
-  if (morningKg === undefined && eveningKg === undefined) {
-    return;
-  }
-  if (
-    (morningKg !== undefined && !Number.isFinite(morningKg)) ||
-    (eveningKg !== undefined && !Number.isFinite(eveningKg))
-  ) {
+  const morningKg = weightField(formData, "morningKg");
+  const eveningKg = weightField(formData, "eveningKg");
+  if (!isValidWeight(morningKg) || !isValidWeight(eveningKg)) {
     return;
   }
 
   const date = todayLocal();
-  const [existing] = await db
-    .select()
-    .from(weightLog)
-    .where(eq(weightLog.date, date))
-    .limit(1);
-
-  const nextMorningKg = morningKg ?? existing?.morningKg ?? null;
-  const nextEveningKg = eveningKg ?? existing?.eveningKg ?? null;
-
-  await db
-    .insert(weightLog)
-    .values({ date, morningKg: nextMorningKg, eveningKg: nextEveningKg })
-    .onConflictDoUpdate({
-      target: weightLog.date,
-      set: { morningKg: nextMorningKg, eveningKg: nextEveningKg },
-    });
+  if (morningKg === null && eveningKg === null) {
+    await db.delete(weightLog).where(eq(weightLog.date, date));
+  } else {
+    await db
+      .insert(weightLog)
+      .values({ date, morningKg, eveningKg })
+      .onConflictDoUpdate({
+        target: weightLog.date,
+        set: { morningKg, eveningKg },
+      });
+  }
 
   revalidatePath("/weight");
 }

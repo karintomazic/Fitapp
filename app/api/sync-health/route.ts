@@ -37,7 +37,12 @@ export async function POST(request: Request) {
   if (typeof date !== "string" || !isRealDate(date)) {
     return Response.json({ error: "Invalid or missing 'date'" }, { status: 400 });
   }
-  if (!Number.isFinite(activeKcal) || !Number.isFinite(basalKcal)) {
+  if (
+    !Number.isFinite(activeKcal) ||
+    !Number.isFinite(basalKcal) ||
+    activeKcal < 0 ||
+    basalKcal < 0
+  ) {
     return Response.json(
       { error: "Invalid or missing 'activeKcal' / 'basalKcal'" },
       { status: 400 },

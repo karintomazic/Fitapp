@@ -90,6 +90,15 @@ describe("POST /api/sync-health", () => {
     expect(response.status).toBe(400);
   });
 
+  it("returns 400 for negative calories", async () => {
+    const response = await POST(
+      syncRequest({ date: "2026-11-14", activeKcal: -50, basalKcal: 1500 }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(values).not.toHaveBeenCalled();
+  });
+
   it("returns 400 when the body isn't JSON", async () => {
     const response = await POST(syncRequest("not json"));
 
