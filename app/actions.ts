@@ -18,31 +18,62 @@ import { parseDecimal } from "@/lib/parseDecimal";
 import { todayLocal } from "@/lib/date";
 import { macrosForGrams } from "@/lib/nutrition";
 
-export async function addFood(formData: FormData) {
+// What the food form shows after saving: a confirmation, or what went wrong.
+// On an error it also gets back what was typed, so nothing has to be typed again.
+export type AddFoodResult = {
+  status: "saved" | "error";
+  message: string;
+  values?: Record<string, string>;
+};
+
+const FOOD_FIELDS = ["name", "kcalPer100g", "carbsPer100g", "proteinPer100g", "fatPer100g"];
+
+export async function addFood(
+  _previous: AddFoodResult | null,
+  formData: FormData,
+): Promise<AddFoodResult> {
   await requireSession();
 
-  const name = String(formData.get("name") ?? "").trim();
-  const kcalPer100g = parseDecimal(String(formData.get("kcalPer100g") ?? ""));
-  const carbsPer100g = parseDecimal(String(formData.get("carbsPer100g") ?? ""));
-  const proteinPer100g = parseDecimal(String(formData.get("proteinPer100g") ?? ""));
-  const fatPer100g = parseDecimal(String(formData.get("fatPer100g") ?? ""));
+  const typed = Object.fromEntries(
+    FOOD_FIELDS.map((field) => [field, String(formData.get(field) ?? "").trim()]),
+  );
+  const name = typed.name;
+  const kcalPer100g = parseDecimal(typed.kcalPer100g);
+  const carbsPer100g = parseDecimal(typed.carbsPer100g);
+  const proteinPer100g = parseDecimal(typed.proteinPer100g);
+  const fatPer100g = parseDecimal(typed.fatPer100g);
 
-  if (
-    !name ||
-    !Number.isFinite(kcalPer100g) ||
-    !Number.isFinite(carbsPer100g) ||
-    !Number.isFinite(proteinPer100g) ||
-    !Number.isFinite(fatPer100g)
-  ) {
-    return;
+  if (!name) {
+    return { status: "error", message: "Give the food a name.", values: typed };
   }
 
-  await db
+  const numbers = [kcalPer100g, carbsPer100g, proteinPer100g, fatPer100g];
+  const allFilledIn = FOOD_FIELDS.slice(1).every((field) => typed[field] !== "");
+  if (!allFilledIn || numbers.some((value) => !Number.isFinite(value) || value < 0)) {
+    return {
+      status: "error",
+      message: "Fill in all four numbers per 100 g, like 12 or 12.5.",
+      values: typed,
+    };
+  }
+
+  // returning() gives back the new row, or nothing when the name already exists
+  const inserted = await db
     .insert(foods)
     .values({ name, kcalPer100g, carbsPer100g, proteinPer100g, fatPer100g })
-    .onConflictDoNothing({ target: foods.name });
+    .onConflictDoNothing({ target: foods.name })
+    .returning({ id: foods.id });
+
+  if (inserted.length === 0) {
+    return {
+      status: "error",
+      message: `“${name}” is already in your library. Use a different name.`,
+      values: typed,
+    };
+  }
 
   revalidatePath("/");
+  return { status: "saved", message: `Saved ${name}.` };
 }
 
 export async function deleteFood(formData: FormData) {

@@ -11,8 +11,8 @@ import { round1 } from "@/lib/nutrition";
 import { MealBlock } from "@/components/MealBlock";
 import { MacroRing } from "@/components/MacroRing";
 import { WeekStrip } from "@/components/WeekStrip";
-import { addFood, deleteFood } from "./actions";
-import { DECIMAL_PATTERN } from "@/lib/parseDecimal";
+import { AddFoodForm } from "@/components/AddFoodForm";
+import { deleteFood } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -190,39 +190,9 @@ export default async function Home() {
           ))}
         </ul>
 
-        <form action={addFood} className="mt-3 grid grid-cols-2 gap-2">
-          <input
-            name="name"
-            placeholder="name (e.g. pistachios)"
-            aria-label="Food name"
-            required
-            className="field col-span-2"
-          />
-          <MacroInput name="kcalPer100g" label="kcal/100g" />
-          <MacroInput name="carbsPer100g" label="carbs/100g" />
-          <MacroInput name="proteinPer100g" label="protein/100g" />
-          <MacroInput name="fatPer100g" label="fat/100g" />
-          <button type="submit" className="btn-primary col-span-2">
-            Save food
-          </button>
-        </form>
+        <AddFoodForm />
       </details>
     </main>
-  );
-}
-
-function MacroInput({ name, label }: { name: string; label: string }) {
-  return (
-    <input
-      name={name}
-      type="text"
-      inputMode="decimal"
-      pattern={DECIMAL_PATTERN}
-      placeholder={label}
-      aria-label={label}
-      required
-      className="field min-w-0"
-    />
   );
 }
 

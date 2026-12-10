@@ -33,26 +33,17 @@ export function todayLocal(): string {
   return dateFormatter.format(new Date());
 }
 
-// Last n calendar dates (local) ending today, oldest first.
-export function lastNDatesLocal(n: number): string[] {
-  const now = Date.now();
-  const dates: string[] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    dates.push(dateFormatter.format(new Date(now - i * 24 * 60 * 60 * 1000)));
-  }
-  return dates;
-}
-
-// YYYY-MM-01 for the current local-local month.
+// YYYY-MM-01 for the current local month.
 export function currentMonthStartLocal(): string {
   return `${todayLocal().slice(0, 7)}-01`;
 }
 
-// Every calendar date (local-local) from the start of this month
-// through today, oldest first.
+// Every calendar date (local) from the start of this month through today,
+// oldest first. Taken from the calendar, not by going back 24 hours at a
+// time: the days when the clocks change have 23 or 25 hours.
 export function datesInCurrentMonthLocal(): string[] {
-  const dayOfMonth = Number(todayLocal().slice(8, 10));
-  return lastNDatesLocal(dayOfMonth);
+  const today = todayLocal();
+  return datesInMonth(today.slice(0, 7)).filter((date) => date <= today);
 }
 
 // "September 2026" for a "YYYY-MM" key.
