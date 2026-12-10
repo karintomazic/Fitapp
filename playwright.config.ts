@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Page tests for the public pages (welcome, setup guide, login), run against a
 // real production build. They never log in, so they never touch the database.
+// The app runs without a password here, so the login form stops before it
+// would record a wrong password in the database.
 const PORT = 3100;
 
 export default defineConfig({
@@ -22,5 +24,7 @@ export default defineConfig({
     // reuse a server that is already running locally, start fresh in CI
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // an empty password wins over the one in .env.local
+    env: { APP_PASSWORD: "" },
   },
 });

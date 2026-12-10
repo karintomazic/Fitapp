@@ -8,6 +8,7 @@ const PAGES = [
   { name: "setup guide", path: "/welcome/setup" },
   { name: "login", path: "/login" },
   { name: "login with a wrong password message", path: "/login?error=wrong" },
+  { name: "login when locked", path: "/login?error=locked" },
 ];
 
 async function checkA11y(page: Page) {

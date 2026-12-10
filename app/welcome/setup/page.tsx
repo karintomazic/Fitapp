@@ -34,7 +34,7 @@ const SETTINGS: { name: string; value: React.ReactNode }[] = [
   },
   {
     name: "APP_PASSWORD",
-    value: "A password you choose. You type it once on your phone to log in.",
+    value: "A long password you choose, at least 12 characters. You only type it once on your phone to log in, so it can be long.",
   },
   {
     name: "HEALTH_SYNC_TOKEN",
@@ -80,6 +80,14 @@ const TROUBLE = [
   {
     q: "I forgot my password",
     a: "Set a new APP_PASSWORD in Vercel under Settings → Environment Variables, then redeploy.",
+  },
+  {
+    q: "I lost my phone. How do I log it out?",
+    a: "Set a new APP_PASSWORD in Vercel and redeploy. Every device is logged out, and you log in again with the new password.",
+  },
+  {
+    q: "The login says “Too many wrong passwords”",
+    a: "After 5 wrong passwords, the login is locked for 15 minutes, so nobody can guess your password. Wait, then try again. Devices that are already logged in keep working.",
   },
   {
     q: "How do I redeploy?",

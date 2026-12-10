@@ -56,7 +56,9 @@ Database migrations run on every production deploy, so a fresh copy sets itself 
   snack doesn't land on the previous day.
 - **Simple, secure access.** It's a single-user app, so instead of a full auth system it uses
   one password and a long-lived cookie. The Apple Watch sync has its own token. Both are
-  checked with constant-time comparison.
+  checked with constant-time comparison. The cookie is a slow scrypt hash of the password,
+  after 5 wrong passwords the login locks for 15 minutes, and security headers (including a
+  Content Security Policy) are set in `next.config.ts`.
 
 ## Run it locally
 
