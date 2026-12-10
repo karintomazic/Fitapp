@@ -40,9 +40,7 @@ export const OnCalendar: Story = {
       "aria-current",
       "page",
     );
-    await expect(canvas.getByRole("link", { name: "Today" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    await expect(canvas.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
   },
 };
 

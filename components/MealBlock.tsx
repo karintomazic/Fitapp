@@ -54,9 +54,7 @@ export function MealBlock({
       )}
 
       <ul className="mt-3 flex flex-col gap-2">
-        {entries.length === 0 && (
-          <li className="px-1 text-xs text-muted">Nothing yet.</li>
-        )}
+        {entries.length === 0 && <li className="px-1 text-xs text-muted">Nothing yet.</li>}
         {entries.map((entry) => (
           <li
             key={entry.id}

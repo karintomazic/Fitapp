@@ -4,14 +4,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import {
-  foodLog,
-  foods,
-  mealEnum,
-  profile,
-  weightLog,
-  type MealType,
-} from "@/db/schema";
+import { foodLog, foods, mealEnum, profile, weightLog, type MealType } from "@/db/schema";
 import { PROFILE_ID } from "@/lib/goals";
 import { requireSession } from "@/lib/session";
 import { parseDecimal } from "@/lib/parseDecimal";
@@ -161,13 +154,10 @@ export async function logWeight(formData: FormData) {
   if (morningKg === null && eveningKg === null) {
     await db.delete(weightLog).where(eq(weightLog.date, date));
   } else {
-    await db
-      .insert(weightLog)
-      .values({ date, morningKg, eveningKg })
-      .onConflictDoUpdate({
-        target: weightLog.date,
-        set: { morningKg, eveningKg },
-      });
+    await db.insert(weightLog).values({ date, morningKg, eveningKg }).onConflictDoUpdate({
+      target: weightLog.date,
+      set: { morningKg, eveningKg },
+    });
   }
 
   revalidatePath("/weight");

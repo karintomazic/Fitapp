@@ -83,9 +83,7 @@ export default async function Weight() {
           </button>
         </form>
         {todayWeight && (
-          <p className="mt-2 text-xs text-muted">
-            To remove a weight, empty its field and save.
-          </p>
+          <p className="mt-2 text-xs text-muted">To remove a weight, empty its field and save.</p>
         )}
       </div>
 

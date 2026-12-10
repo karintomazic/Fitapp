@@ -36,9 +36,7 @@ export function ThemeToggle() {
       // private browsing can block storage, the switch still works for this visit
     }
 
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", THEME_COLORS[next]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[next]);
   };
 
   return (

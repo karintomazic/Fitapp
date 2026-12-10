@@ -27,7 +27,10 @@ afterEach(() => {
 
 describe("RefreshOnReturn", () => {
   it("refreshes the data when the same version is still live", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ version: "abc123" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ version: "abc123" })),
+    );
     render(<RefreshOnReturn version="abc123" />);
 
     reopenApp();
@@ -37,7 +40,10 @@ describe("RefreshOnReturn", () => {
   });
 
   it("reloads the page when a new version was deployed", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ version: "new456" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ version: "new456" })),
+    );
     render(<RefreshOnReturn version="abc123" />);
 
     reopenApp();
@@ -47,7 +53,10 @@ describe("RefreshOnReturn", () => {
   });
 
   it("still refreshes the data when the version check fails (offline)", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Promise.reject(new Error("offline"))),
+    );
     render(<RefreshOnReturn version="abc123" />);
 
     reopenApp();

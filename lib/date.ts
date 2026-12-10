@@ -69,9 +69,7 @@ export function currentWeekLocal(): string[] {
   const today = new Date(`${todayLocal()}T12:00:00Z`);
   const mondayOffset = (today.getUTCDay() + 6) % 7;
   return Array.from({ length: 7 }, (_, i) =>
-    new Date(today.getTime() + (i - mondayOffset) * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10),
+    new Date(today.getTime() + (i - mondayOffset) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
 }
 
@@ -96,10 +94,7 @@ export function longDayLabel(date: string): string {
 export function datesInMonth(monthKey: string): string[] {
   const [year, month] = monthKey.split("-").map(Number);
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return Array.from(
-    { length: days },
-    (_, i) => `${monthKey}-${String(i + 1).padStart(2, "0")}`,
-  );
+  return Array.from({ length: days }, (_, i) => `${monthKey}-${String(i + 1).padStart(2, "0")}`);
 }
 
 // How many empty cells come before day 1 in a Monday-first calendar grid.

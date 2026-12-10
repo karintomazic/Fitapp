@@ -65,9 +65,7 @@ export const CancelDeleting: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await expect(deleteFoodEntry).not.toHaveBeenCalled();
-    await waitFor(() =>
-      expect(canvas.getByRole("button", { name: "Delete Apple" })).toHaveFocus(),
-    );
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Delete Apple" })).toHaveFocus());
   },
 };
 

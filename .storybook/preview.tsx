@@ -41,7 +41,9 @@ const preview: Preview = {
   parameters: {
     layout: "padded",
     // Fitapp is a phone app, so stories open at phone width
-    viewport: { options: { iphone: { name: "iPhone", styles: { width: "390px", height: "844px" } } } },
+    viewport: {
+      options: { iphone: { name: "iPhone", styles: { width: "390px", height: "844px" } } },
+    },
     nextjs: { appDirectory: true },
     controls: {
       matchers: {

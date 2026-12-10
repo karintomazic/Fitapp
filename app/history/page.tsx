@@ -1,11 +1,7 @@
 import { asc, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { dailyEnergy, foodLog } from "@/db/schema";
-import {
-  currentMonthStartLocal,
-  datesInCurrentMonthLocal,
-  monthLabel,
-} from "@/lib/date";
+import { currentMonthStartLocal, datesInCurrentMonthLocal, monthLabel } from "@/lib/date";
 import { round1 } from "@/lib/nutrition";
 import { DayBlock } from "@/components/DayBlock";
 import { MonthBlock } from "@/components/MonthBlock";
@@ -16,37 +12,32 @@ export default async function History() {
   const monthStart = currentMonthStartLocal();
   const dates = datesInCurrentMonthLocal(); // oldest first, this month only
 
-  const [energyRows, logRows, priorEnergyMonths, priorFoodMonths] =
-    await Promise.all([
-      db.select().from(dailyEnergy).where(gte(dailyEnergy.date, monthStart)),
-      db
-        .select()
-        .from(foodLog)
-        .where(gte(foodLog.date, monthStart))
-        .orderBy(asc(foodLog.loggedAt)),
-      db
-        .select({
-          month: sql<string>`to_char(${dailyEnergy.date}, 'YYYY-MM')`,
-          activeKcal: sql<number>`sum(${dailyEnergy.activeKcal})`.mapWith(Number),
-          basalKcal: sql<number>`sum(${dailyEnergy.basalKcal})`.mapWith(Number),
-        })
-        .from(dailyEnergy)
-        .where(lt(dailyEnergy.date, monthStart))
-        .groupBy(sql`to_char(${dailyEnergy.date}, 'YYYY-MM')`)
-        .orderBy(sql`to_char(${dailyEnergy.date}, 'YYYY-MM')`),
-      db
-        .select({
-          month: sql<string>`to_char(${foodLog.date}, 'YYYY-MM')`,
-          kcal: sql<number>`sum(${foodLog.kcal})`.mapWith(Number),
-          carbs: sql<number>`sum(${foodLog.carbs})`.mapWith(Number),
-          protein: sql<number>`sum(${foodLog.protein})`.mapWith(Number),
-          fat: sql<number>`sum(${foodLog.fat})`.mapWith(Number),
-        })
-        .from(foodLog)
-        .where(lt(foodLog.date, monthStart))
-        .groupBy(sql`to_char(${foodLog.date}, 'YYYY-MM')`)
-        .orderBy(sql`to_char(${foodLog.date}, 'YYYY-MM')`),
-    ]);
+  const [energyRows, logRows, priorEnergyMonths, priorFoodMonths] = await Promise.all([
+    db.select().from(dailyEnergy).where(gte(dailyEnergy.date, monthStart)),
+    db.select().from(foodLog).where(gte(foodLog.date, monthStart)).orderBy(asc(foodLog.loggedAt)),
+    db
+      .select({
+        month: sql<string>`to_char(${dailyEnergy.date}, 'YYYY-MM')`,
+        activeKcal: sql<number>`sum(${dailyEnergy.activeKcal})`.mapWith(Number),
+        basalKcal: sql<number>`sum(${dailyEnergy.basalKcal})`.mapWith(Number),
+      })
+      .from(dailyEnergy)
+      .where(lt(dailyEnergy.date, monthStart))
+      .groupBy(sql`to_char(${dailyEnergy.date}, 'YYYY-MM')`)
+      .orderBy(sql`to_char(${dailyEnergy.date}, 'YYYY-MM')`),
+    db
+      .select({
+        month: sql<string>`to_char(${foodLog.date}, 'YYYY-MM')`,
+        kcal: sql<number>`sum(${foodLog.kcal})`.mapWith(Number),
+        carbs: sql<number>`sum(${foodLog.carbs})`.mapWith(Number),
+        protein: sql<number>`sum(${foodLog.protein})`.mapWith(Number),
+        fat: sql<number>`sum(${foodLog.fat})`.mapWith(Number),
+      })
+      .from(foodLog)
+      .where(lt(foodLog.date, monthStart))
+      .groupBy(sql`to_char(${foodLog.date}, 'YYYY-MM')`)
+      .orderBy(sql`to_char(${foodLog.date}, 'YYYY-MM')`),
+  ]);
 
   const energyByDate = new Map(energyRows.map((r) => [r.date, r]));
 
@@ -62,9 +53,7 @@ export default async function History() {
 
   const energyByMonth = new Map(priorEnergyMonths.map((m) => [m.month, m]));
   const foodByMonth = new Map(priorFoodMonths.map((m) => [m.month, m]));
-  const monthKeys = [
-    ...new Set([...energyByMonth.keys(), ...foodByMonth.keys()]),
-  ].sort();
+  const monthKeys = [...new Set([...energyByMonth.keys(), ...foodByMonth.keys()])].sort();
 
   const monthRows = monthKeys.map((month) => {
     const energy = energyByMonth.get(month);

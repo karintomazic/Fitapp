@@ -5,12 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { loginFailures } from "@/db/schema";
-import {
-  isCorrectPassword,
-  SESSION_COOKIE,
-  SESSION_MAX_AGE,
-  sessionToken,
-} from "@/lib/session";
+import { isCorrectPassword, SESSION_COOKIE, SESSION_MAX_AGE, sessionToken } from "@/lib/session";
 
 // After 5 wrong passwords in 15 minutes, the login is locked until the oldest
 // of them is 15 minutes old. That allows at most 480 guesses a day.

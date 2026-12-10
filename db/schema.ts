@@ -1,13 +1,4 @@
-import {
-  date,
-  integer,
-  pgEnum,
-  pgTable,
-  real,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { date, integer, pgEnum, pgTable, real, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 // One row per day, upserted by the sync job.
 export const dailyEnergy = pgTable("daily_energy", {

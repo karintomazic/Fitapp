@@ -61,7 +61,11 @@ const SCREENS: { title: string; text: string; image: StaticImageData | null }[] 
   },
 ];
 
-const EXTRAS = ["Light and dark mode", "Installs on your home screen", "Daily goals you set yourself"];
+const EXTRAS = [
+  "Light and dark mode",
+  "Installs on your home screen",
+  "Daily goals you set yourself",
+];
 
 const PRIVACY = [
   {
@@ -128,7 +132,10 @@ export default function Welcome() {
         </span>
         <nav aria-label="Main" className="flex items-center gap-6 text-sm font-medium">
           {/* the text links only fit next to each other from tablet width up */}
-          <a href="#how-it-works" className="hidden text-foreground/75 hover:text-foreground sm:block">
+          <a
+            href="#how-it-works"
+            className="hidden text-foreground/75 hover:text-foreground sm:block"
+          >
             How it works
           </a>
           <a href="#privacy" className="hidden text-foreground/75 hover:text-foreground sm:block">
@@ -147,7 +154,10 @@ export default function Welcome() {
           section, so they sit behind the text but above the page gradient. */}
       <section className="relative isolate -mt-12 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-6">
         {/* only from tablet width up: on a phone the glow gets clipped into a visible box */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden md:block"
+        >
           <div className="absolute top-10 right-0 size-[480px] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--mint)_28%,transparent),transparent_70%)]" />
           <div className="absolute right-1/4 bottom-0 size-[380px] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--peach)_24%,transparent),transparent_70%)]" />
         </div>
@@ -167,8 +177,8 @@ export default function Welcome() {
           </h1>
 
           <p className="max-w-[500px] text-base leading-relaxed text-foreground/75 lg:text-[17px]">
-            Fitapp puts what your Apple Watch burned next to what you ate, so you see
-            your real calorie deficit every day. Your own copy, your own data.
+            Fitapp puts what your Apple Watch burned next to what you ate, so you see your real
+            calorie deficit every day. Your own copy, your own data.
           </p>
 
           <div className="mt-2 flex flex-wrap gap-3">
@@ -190,9 +200,9 @@ export default function Welcome() {
           Your Move ring only tells half the story
         </SectionTitle>
         <p className="max-w-[640px] text-base leading-relaxed text-foreground/75">
-          The Move ring counts only the calories you burn by moving. Your body burns
-          far more just by being alive. Food apps don&apos;t know either number, so they
-          guess. Fitapp adds both from your Watch and subtracts what you ate.
+          The Move ring counts only the calories you burn by moving. Your body burns far more just
+          by being alive. Food apps don&apos;t know either number, so they guess. Fitapp adds both
+          from your Watch and subtracts what you ate.
         </p>
 
         <div
@@ -252,7 +262,10 @@ export default function Welcome() {
         </ul>
         <ul className="mt-8 flex flex-wrap gap-2">
           {EXTRAS.map((extra) => (
-            <li key={extra} className="glass-pill flex items-center gap-2 px-4 py-2 text-sm font-medium">
+            <li
+              key={extra}
+              className="glass-pill flex items-center gap-2 px-4 py-2 text-sm font-medium"
+            >
               <CheckIcon />
               {extra}
             </li>
@@ -269,7 +282,10 @@ export default function Welcome() {
         <p className="text-[10.5px] font-semibold tracking-[0.06em] text-[#8fe0c7] uppercase">
           Privacy
         </p>
-        <h2 id="privacy-title" className="mt-1 max-w-[560px] font-display text-2xl font-semibold sm:text-3xl">
+        <h2
+          id="privacy-title"
+          className="mt-1 max-w-[560px] font-display text-2xl font-semibold sm:text-3xl"
+        >
           Your health data, in your own database
         </h2>
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -294,8 +310,8 @@ export default function Welcome() {
             Ready to see your real deficit?
           </SectionTitle>
           <p className="max-w-[460px] text-base leading-relaxed text-foreground/75">
-            Set up your own Fitapp once, and it takes care of itself after that. The
-            setup guide walks you through every step.
+            Set up your own Fitapp once, and it takes care of itself after that. The setup guide
+            walks you through every step.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <PrimaryButton href={SETUP_URL}>Get your own Fitapp</PrimaryButton>
@@ -346,7 +362,10 @@ export default function Welcome() {
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-track pt-6 text-sm text-foreground/70">
         <p>Fitapp is free and open source. Made by Karin.</p>
-        <a href={GITHUB_URL} className="flex items-center gap-2 font-semibold text-mint-ink hover:underline">
+        <a
+          href={GITHUB_URL}
+          className="flex items-center gap-2 font-semibold text-mint-ink hover:underline"
+        >
           <GitHubIcon />
           Source on GitHub
         </a>
@@ -417,13 +436,7 @@ function HeroPhone() {
   );
 }
 
-function FloatingCard({
-  className,
-  children,
-}: {
-  className: string;
-  children: React.ReactNode;
-}) {
+function FloatingCard({ className, children }: { className: string; children: React.ReactNode }) {
   return (
     <div
       className={`glass-bar absolute flex rounded-[20px] px-4 py-3 shadow-[0_14px_30px_-12px_var(--shadow)] ${className}`}
@@ -474,7 +487,9 @@ function EquationTile({
       }`}
     >
       <span className="eyebrow">{label}</span>
-      <span className={`font-display text-2xl font-semibold tabular-nums sm:text-3xl ${tone ?? ""}`}>
+      <span
+        className={`font-display text-2xl font-semibold tabular-nums sm:text-3xl ${tone ?? ""}`}
+      >
         {value.toLocaleString("en")}
       </span>
     </div>
@@ -503,7 +518,10 @@ function SectionTitle({
   return (
     <div className={center ? "flex flex-col items-center" : undefined}>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="mt-1 max-w-[640px] font-display text-2xl font-semibold text-balance sm:text-3xl">
+      <h2
+        id={id}
+        className="mt-1 max-w-[640px] font-display text-2xl font-semibold text-balance sm:text-3xl"
+      >
         {children}
       </h2>
     </div>

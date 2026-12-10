@@ -21,7 +21,10 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       </div>
 
       {message && (
-        <p role="alert" className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
+        <p
+          role="alert"
+          className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink"
+        >
           {message}
         </p>
       )}

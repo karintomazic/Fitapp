@@ -1,11 +1,7 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { dailyEnergy, foodLog, foods, type MealType } from "@/db/schema";
-import {
-  currentWeekLocal,
-  todayLabelLocal,
-  todayLocal,
-} from "@/lib/date";
+import { currentWeekLocal, todayLabelLocal, todayLocal } from "@/lib/date";
 import { getProfile } from "@/lib/goals";
 import { round1 } from "@/lib/nutrition";
 import { MealBlock } from "@/components/MealBlock";
@@ -30,11 +26,7 @@ export default async function Home() {
 
   const [energyRows, entries, foodList, weekLogRows, profile] = await Promise.all([
     db.select().from(dailyEnergy).where(eq(dailyEnergy.date, today)).limit(1),
-    db
-      .select()
-      .from(foodLog)
-      .where(eq(foodLog.date, today))
-      .orderBy(asc(foodLog.loggedAt)),
+    db.select().from(foodLog).where(eq(foodLog.date, today)).orderBy(asc(foodLog.loggedAt)),
     db.select().from(foods).orderBy(asc(foods.name)),
     db
       .selectDistinct({ date: foodLog.date })
@@ -84,11 +76,7 @@ export default async function Home() {
         )}
       </header>
 
-      <WeekStrip
-        week={week}
-        today={today}
-        loggedDates={new Set(weekLogRows.map((r) => r.date))}
-      />
+      <WeekStrip week={week} today={today} loggedDates={new Set(weekLogRows.map((r) => r.date))} />
 
       <section className="glass rounded-3xl p-4">
         <div className="flex items-baseline justify-between">
@@ -166,9 +154,7 @@ export default async function Home() {
         </summary>
 
         <ul className="mt-3 flex flex-col gap-2">
-          {foodList.length === 0 && (
-            <li className="px-1 text-xs text-muted">No foods yet.</li>
-          )}
+          {foodList.length === 0 && <li className="px-1 text-xs text-muted">No foods yet.</li>}
           {foodList.map((food) => (
             <li
               key={food.id}
@@ -177,12 +163,8 @@ export default async function Home() {
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint/15 text-sm font-semibold text-mint-ink">
                 {food.name.charAt(0).toUpperCase()}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {food.name}
-              </span>
-              <span className="text-xs tabular-nums text-muted">
-                {food.kcalPer100g} kcal/100g
-              </span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{food.name}</span>
+              <span className="text-xs tabular-nums text-muted">{food.kcalPer100g} kcal/100g</span>
               <DeleteButton action={deleteFood} id={food.id} label={`Remove ${food.name}`} />
             </li>
           ))}

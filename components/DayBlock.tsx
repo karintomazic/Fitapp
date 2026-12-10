@@ -49,10 +49,7 @@ export function DayBlock({
   const fat = round1(rawTotals.fat);
 
   return (
-    <details
-      open={open}
-      className="glass rounded-3xl"
-    >
+    <details open={open} className="glass rounded-3xl">
       <summary className="flex cursor-pointer list-none flex-col gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="font-display text-base font-semibold whitespace-nowrap">
           {shortDayLabel(date)}
@@ -83,20 +80,13 @@ export function DayBlock({
             </thead>
             <tbody>
               {entries.map((e) => (
-                <tr
-                  key={e.id}
-                  className="border-t border-track"
-                >
+                <tr key={e.id} className="border-t border-track">
                   <td className="py-2 pr-2 whitespace-nowrap text-xs text-muted">
                     {MEAL_TITLES[e.meal]}
                   </td>
                   <td className="py-2 pr-2 truncate font-medium">{e.label}</td>
-                  <td className="py-2 pr-2 text-right tabular-nums text-muted">
-                    {e.grams}
-                  </td>
-                  <td className="py-2 pr-2 text-right font-semibold tabular-nums">
-                    {e.kcal}
-                  </td>
+                  <td className="py-2 pr-2 text-right tabular-nums text-muted">{e.grams}</td>
+                  <td className="py-2 pr-2 text-right font-semibold tabular-nums">{e.kcal}</td>
                   <td className="py-2">
                     <div className="flex flex-wrap justify-end gap-1">
                       <MacroTag kind="carbs" value={e.carbs} />

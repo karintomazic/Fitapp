@@ -13,10 +13,7 @@ function isAuthorized(request: Request): boolean {
   const providedBuf = Buffer.from(provided);
   const expectedBuf = Buffer.from(expected);
 
-  return (
-    providedBuf.length === expectedBuf.length &&
-    timingSafeEqual(providedBuf, expectedBuf)
-  );
+  return providedBuf.length === expectedBuf.length && timingSafeEqual(providedBuf, expectedBuf);
 }
 
 // YYYY-MM-DD and a day that exists, so 2026-02-31 is a 400, not a database error

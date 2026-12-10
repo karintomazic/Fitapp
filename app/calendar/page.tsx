@@ -70,8 +70,7 @@ export default async function Calendar({
   const first = dates[0];
   const last = dates[dates.length - 1];
 
-  const [energyRows, foodRows, weightRows, selectedEntries, profile] =
-    await Promise.all([
+  const [energyRows, foodRows, weightRows, selectedEntries, profile] = await Promise.all([
     db
       .select()
       .from(dailyEnergy)
@@ -91,11 +90,7 @@ export default async function Calendar({
       .select()
       .from(weightLog)
       .where(and(gte(weightLog.date, first), lte(weightLog.date, last))),
-    db
-      .select()
-      .from(foodLog)
-      .where(eq(foodLog.date, selected))
-      .orderBy(asc(foodLog.loggedAt)),
+    db.select().from(foodLog).where(eq(foodLog.date, selected)).orderBy(asc(foodLog.loggedAt)),
     getProfile(),
   ]);
 
@@ -141,11 +136,25 @@ export default async function Calendar({
       <header className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold">{monthLabel(month)}</h1>
         <div className="flex gap-1.5">
-          <MonthArrow href={calendarHref(prevMonth, shiftMonthLastDay(prevMonth))} label="Previous month" dir="prev" />
+          <MonthArrow
+            href={calendarHref(prevMonth, shiftMonthLastDay(prevMonth))}
+            label="Previous month"
+            dir="prev"
+          />
           {canGoNext ? (
-            <MonthArrow href={calendarHref(nextMonth, nextMonth === currentMonth ? today : shiftMonthLastDay(nextMonth))} label="Next month" dir="next" />
+            <MonthArrow
+              href={calendarHref(
+                nextMonth,
+                nextMonth === currentMonth ? today : shiftMonthLastDay(nextMonth),
+              )}
+              label="Next month"
+              dir="next"
+            />
           ) : (
-            <span className="glass flex h-10 w-10 items-center justify-center rounded-full opacity-35" aria-hidden>
+            <span
+              className="glass flex h-10 w-10 items-center justify-center rounded-full opacity-35"
+              aria-hidden
+            >
               <Chevron dir="next" />
             </span>
           )}
@@ -191,13 +200,22 @@ export default async function Calendar({
           )}
         </div>
 
-        {!selectedDay.hasEnergy && !selectedDay.hasFood && selectedDay.morningKg === null && selectedDay.eveningKg === null ? (
+        {!selectedDay.hasEnergy &&
+        !selectedDay.hasFood &&
+        selectedDay.morningKg === null &&
+        selectedDay.eveningKg === null ? (
           <p className="mt-2 text-sm text-muted">Nothing logged on this day.</p>
         ) : (
           <>
             <dl className="mt-3 grid grid-cols-3 gap-2">
-              <Stat label="Eaten" value={selectedDay.hasFood ? selectedDay.eaten.toLocaleString("en") : "–"} />
-              <Stat label="Burned" value={selectedDay.hasEnergy ? selectedDay.burned.toLocaleString("en") : "–"} />
+              <Stat
+                label="Eaten"
+                value={selectedDay.hasFood ? selectedDay.eaten.toLocaleString("en") : "–"}
+              />
+              <Stat
+                label="Burned"
+                value={selectedDay.hasEnergy ? selectedDay.burned.toLocaleString("en") : "–"}
+              />
               <DeficitStat day={selectedDay} />
             </dl>
 
@@ -221,7 +239,10 @@ export default async function Calendar({
             {selectedEntries.length > 0 && (
               <ul className="mt-3 flex flex-col gap-1.5">
                 {selectedEntries.map((e) => (
-                  <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-glass-strong px-3 py-2 text-sm">
+                  <li
+                    key={e.id}
+                    className="flex items-center gap-3 rounded-2xl bg-glass-strong px-3 py-2 text-sm"
+                  >
                     <span className="w-16 shrink-0 text-xs text-muted">{MEAL_TITLES[e.meal]}</span>
                     <span className="min-w-0 flex-1 truncate font-medium">{e.label}</span>
                     <span className="text-xs text-muted tabular-nums">{e.grams}g</span>
@@ -242,14 +263,13 @@ export default async function Calendar({
           <dl className="mt-3 grid grid-cols-3 gap-2">
             <Stat label="Days logged" value={String(loggedDays.length)} />
             <Stat label="Avg eaten" value={avgEaten.toLocaleString("en")} />
-            <Stat
-              label="Within goal"
-              value={`${daysOnGoal}/${loggedDays.length}`}
-            />
+            <Stat label="Within goal" value={`${daysOnGoal}/${loggedDays.length}`} />
             {completeDays.length > 0 && (
               <div className="col-span-3 mt-1 rounded-2xl bg-glass-strong px-3 py-2.5">
                 <dt className="eyebrow">Total {totalDeficit >= 0 ? "deficit" : "surplus"}</dt>
-                <dd className={`font-display text-xl font-semibold tabular-nums ${totalDeficit >= 0 ? "text-mint-ink" : "text-peach-ink"}`}>
+                <dd
+                  className={`font-display text-xl font-semibold tabular-nums ${totalDeficit >= 0 ? "text-mint-ink" : "text-peach-ink"}`}
+                >
                   {Math.abs(totalDeficit).toLocaleString("en")} kcal
                   <span className="ml-2 text-xs font-normal text-muted">
                     over {completeDays.length} synced {completeDays.length === 1 ? "day" : "days"}
@@ -291,7 +311,11 @@ function DayCell({
 
   const dots = (
     <span className="flex h-1.5 gap-0.5" aria-hidden>
-      {deficit && <i className={`h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white dark:bg-background" : "bg-mint"}`} />}
+      {deficit && (
+        <i
+          className={`h-1.5 w-1.5 rounded-full ${isSelected ? "bg-white dark:bg-background" : "bg-mint"}`}
+        />
+      )}
       {overGoal && <i className="h-1.5 w-1.5 rounded-full bg-peach" />}
       {weighed && <i className="h-1.5 w-1.5 rounded-full bg-amber" />}
     </span>
@@ -373,7 +397,17 @@ function MonthArrow({ href, label, dir }: { href: string; label: string; dir: "p
 
 function Chevron({ dir }: { dir: "prev" | "next" }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       <path d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
     </svg>
   );

@@ -56,9 +56,7 @@ const ITEMS: { page: Page; href: string; label: string; icon: React.ReactNode }[
 ];
 
 function hrefForPath(pathname: string) {
-  const item = ITEMS.find((i) =>
-    i.href === "/" ? pathname === "/" : pathname.startsWith(i.href),
-  );
+  const item = ITEMS.find((i) => (i.href === "/" ? pathname === "/" : pathname.startsWith(i.href)));
   return item?.href;
 }
 
@@ -67,12 +65,9 @@ function hrefForPath(pathname: string) {
 export function Nav() {
   const pathname = usePathname();
   // the tab you just tapped, so the pill moves before the new page has loaded
-  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(
-    null,
-  );
+  const [tapped, setTapped] = useState<{ href: string; from: string } | null>(null);
 
-  const activeHref =
-    tapped && tapped.from === pathname ? tapped.href : hrefForPath(pathname);
+  const activeHref = tapped && tapped.from === pathname ? tapped.href : hrefForPath(pathname);
   const activeIndex = ITEMS.findIndex((i) => i.href === activeHref);
 
   const tabWidth = 100 / ITEMS.length;
@@ -80,7 +75,10 @@ export function Nav() {
   if (pathname === "/login" || pathname.startsWith("/welcome")) return null;
 
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 px-4">
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-10 px-4"
+    >
       <div className="glass-bar mx-auto flex max-w-md items-center rounded-full p-1.5">
         <div
           className="relative grid flex-1"
