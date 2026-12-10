@@ -19,11 +19,7 @@ const DEFAULT_PROFILE = {
 };
 
 export async function getProfile() {
-  const [row] = await db
-    .select()
-    .from(profile)
-    .where(eq(profile.id, PROFILE_ID))
-    .limit(1);
+  const [row] = await db.select().from(profile).where(eq(profile.id, PROFILE_ID)).limit(1);
 
   return row ?? DEFAULT_PROFILE;
 }

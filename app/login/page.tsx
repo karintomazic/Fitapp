@@ -7,6 +7,8 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   let message = null;
   if (error === "wrong") {
     message = "That password isn't right. Try again.";
+  } else if (error === "locked") {
+    message = "Too many wrong passwords. Wait 15 minutes, then try again.";
   } else if (error === "setup") {
     message = "No password is set up yet. Add APP_PASSWORD to the environment variables.";
   }
@@ -19,7 +21,10 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       </div>
 
       {message && (
-        <p role="alert" className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
+        <p
+          role="alert"
+          className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink"
+        >
           {message}
         </p>
       )}

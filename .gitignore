@@ -49,5 +49,6 @@ next-env.d.ts
 
 # AI assistant files
 CLAUDE.md
+AGENTS.md
 .agents/
 skills-lock.json

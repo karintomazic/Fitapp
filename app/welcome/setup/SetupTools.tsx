@@ -6,19 +6,25 @@ import { useState, useSyncExternalStore } from "react";
 // so not even this website knows it.
 export function SyncKeyGenerator() {
   const [key, setKey] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  // "copied" or "failed" after pressing Copy, null before
+  const [copyResult, setCopyResult] = useState<"copied" | "failed" | null>(null);
 
   function generate() {
     // 32 random bytes as 64 hex characters, far too long to guess
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     setKey(Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""));
-    setCopied(false);
+    setCopyResult(null);
   }
 
   async function copy() {
     if (!key) return;
-    await navigator.clipboard.writeText(key);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopyResult("copied");
+    } catch {
+      // some browsers block the clipboard, then the key has to be copied by hand
+      setCopyResult("failed");
+    }
   }
 
   if (!key) {
@@ -44,7 +50,7 @@ export function SyncKeyGenerator() {
           onClick={copy}
           className="glass-pill px-4 py-2 text-sm font-semibold text-mint-ink"
         >
-          {copied ? "Copied" : "Copy"}
+          {copyResult === "copied" ? "Copied" : "Copy"}
         </button>
         <button
           type="button"
@@ -55,9 +61,14 @@ export function SyncKeyGenerator() {
         </button>
         {/* tells screen readers the copy worked */}
         <span role="status" className="sr-only">
-          {copied ? "Sync key copied" : ""}
+          {copyResult === "copied" ? "Sync key copied" : ""}
         </span>
       </div>
+      {copyResult === "failed" && (
+        <p role="alert" className="text-sm font-medium text-peach-ink">
+          Couldn&apos;t copy the key. Select it above and copy it by hand.
+        </p>
+      )}
     </div>
   );
 }

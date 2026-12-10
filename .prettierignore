@@ -1,0 +1,10 @@
+# generated or not ours to format
+.next
+node_modules
+drizzle
+test-results
+playwright-report
+storybook-static
+public
+package-lock.json
+next-env.d.ts

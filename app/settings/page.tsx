@@ -49,9 +49,7 @@ function SettingsField({
   );
 }
 
-export default async function Settings({
-  searchParams,
-}: PageProps<"/settings">) {
+export default async function Settings({ searchParams }: PageProps<"/settings">) {
   const resolvedSearchParams = await searchParams;
   const isSaved = resolvedSearchParams.saved === "1";
   const hasGoalError = resolvedSearchParams.error === "goals";
@@ -59,19 +57,24 @@ export default async function Settings({
   const profile = await getProfile();
 
   // carbs and protein have 4 kcal per gram, fat has 9
-  const macroKcal =
-    profile.carbsGoal * 4 + profile.proteinGoal * 4 + profile.fatGoal * 9;
+  const macroKcal = profile.carbsGoal * 4 + profile.proteinGoal * 4 + profile.fatGoal * 9;
 
   let message = null;
   if (hasGoalError) {
     message = (
-      <p role="alert" className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink">
+      <p
+        role="alert"
+        className="rounded-2xl bg-peach/15 px-4 py-3 text-sm font-medium text-peach-ink"
+      >
         Fill in all four daily goals with a number above 0.
       </p>
     );
   } else if (isSaved) {
     message = (
-      <p role="status" className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-medium text-mint-ink">
+      <p
+        role="status"
+        className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-medium text-mint-ink"
+      >
         Settings saved.
       </p>
     );
@@ -93,12 +96,7 @@ export default async function Settings({
           <h2 className="mb-3 font-display text-base font-semibold">Profile</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <SettingsField
-                name="name"
-                label="Name"
-                type="text"
-                defaultValue={profile.name}
-              />
+              <SettingsField name="name" label="Name" type="text" defaultValue={profile.name} />
             </div>
             <SettingsField name="age" label="Age" defaultValue={profile.age} />
             <SettingsField

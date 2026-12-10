@@ -1,13 +1,4 @@
-import {
-  date,
-  integer,
-  pgEnum,
-  pgTable,
-  real,
-  serial,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { date, integer, pgEnum, pgTable, real, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 // One row per day, upserted by the sync job.
 export const dailyEnergy = pgTable("daily_energy", {
@@ -69,4 +60,12 @@ export const profile = pgTable("profile", {
   proteinGoal: integer("protein_goal").notNull().default(120),
   fatGoal: integer("fat_goal").notNull().default(60),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+// One row per wrong password on the login page. After too many in a short
+// time the login is locked for a while, so nobody can guess the password by
+// trying thousands of them. Old rows are deleted as new ones come in.
+export const loginFailures = pgTable("login_failures", {
+  id: serial("id").primaryKey(),
+  failedAt: timestamp("failed_at", { withTimezone: true }).notNull().defaultNow(),
 });

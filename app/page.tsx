@@ -1,18 +1,15 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { dailyEnergy, foodLog, foods, type MealType } from "@/db/schema";
-import {
-  currentWeekLocal,
-  todayLabelLocal,
-  todayLocal,
-} from "@/lib/date";
+import { currentWeekLocal, todayLabelLocal, todayLocal } from "@/lib/date";
 import { getProfile } from "@/lib/goals";
 import { round1 } from "@/lib/nutrition";
 import { MealBlock } from "@/components/MealBlock";
 import { MacroRing } from "@/components/MacroRing";
 import { WeekStrip } from "@/components/WeekStrip";
-import { addFood, deleteFood } from "./actions";
-import { DECIMAL_PATTERN } from "@/lib/parseDecimal";
+import { AddFoodForm } from "@/components/AddFoodForm";
+import { DeleteButton } from "@/components/DeleteButton";
+import { deleteFood } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -29,11 +26,7 @@ export default async function Home() {
 
   const [energyRows, entries, foodList, weekLogRows, profile] = await Promise.all([
     db.select().from(dailyEnergy).where(eq(dailyEnergy.date, today)).limit(1),
-    db
-      .select()
-      .from(foodLog)
-      .where(eq(foodLog.date, today))
-      .orderBy(asc(foodLog.loggedAt)),
+    db.select().from(foodLog).where(eq(foodLog.date, today)).orderBy(asc(foodLog.loggedAt)),
     db.select().from(foods).orderBy(asc(foods.name)),
     db
       .selectDistinct({ date: foodLog.date })
@@ -83,11 +76,7 @@ export default async function Home() {
         )}
       </header>
 
-      <WeekStrip
-        week={week}
-        today={today}
-        loggedDates={new Set(weekLogRows.map((r) => r.date))}
-      />
+      <WeekStrip week={week} today={today} loggedDates={new Set(weekLogRows.map((r) => r.date))} />
 
       <section className="glass rounded-3xl p-4">
         <div className="flex items-baseline justify-between">
@@ -124,13 +113,19 @@ export default async function Home() {
         </div>
 
         <dl className="mt-4 grid grid-cols-3 gap-2">
-          <Stat label="Burned" value={burnedKcal} />
+          {/* before the first sync of the day burned is unknown, not 0, so
+              there's no deficit to show yet (the Calendar does the same) */}
+          <Stat label="Burned" value={energy ? burnedKcal : null} />
           <Stat label="Eaten" value={consumedKcal} />
-          <Stat
-            label={deficit >= 0 ? "Deficit" : "Surplus"}
-            value={Math.abs(deficit)}
-            tone={deficit >= 0 ? "text-mint-ink" : "text-peach-ink"}
-          />
+          {energy ? (
+            <Stat
+              label={deficit >= 0 ? "Deficit" : "Surplus"}
+              value={Math.abs(deficit)}
+              tone={deficit >= 0 ? "text-mint-ink" : "text-peach-ink"}
+            />
+          ) : (
+            <Stat label="Deficit" value={null} />
+          )}
         </dl>
       </section>
 
@@ -159,9 +154,7 @@ export default async function Home() {
         </summary>
 
         <ul className="mt-3 flex flex-col gap-2">
-          {foodList.length === 0 && (
-            <li className="px-1 text-xs text-muted">No foods yet.</li>
-          )}
+          {foodList.length === 0 && <li className="px-1 text-xs text-muted">No foods yet.</li>}
           {foodList.map((food) => (
             <li
               key={food.id}
@@ -170,59 +163,16 @@ export default async function Home() {
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mint/15 text-sm font-semibold text-mint-ink">
                 {food.name.charAt(0).toUpperCase()}
               </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                {food.name}
-              </span>
-              <span className="text-xs tabular-nums text-muted">
-                {food.kcalPer100g} kcal/100g
-              </span>
-              <form action={deleteFood}>
-                <input type="hidden" name="id" value={food.id} />
-                <button
-                  type="submit"
-                  aria-label={`Remove ${food.name}`}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-peach/15 hover:text-peach-ink"
-                >
-                  ✕
-                </button>
-              </form>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{food.name}</span>
+              <span className="text-xs tabular-nums text-muted">{food.kcalPer100g} kcal/100g</span>
+              <DeleteButton action={deleteFood} id={food.id} label={`Remove ${food.name}`} />
             </li>
           ))}
         </ul>
 
-        <form action={addFood} className="mt-3 grid grid-cols-2 gap-2">
-          <input
-            name="name"
-            placeholder="name (e.g. pistachios)"
-            aria-label="Food name"
-            required
-            className="field col-span-2"
-          />
-          <MacroInput name="kcalPer100g" label="kcal/100g" />
-          <MacroInput name="carbsPer100g" label="carbs/100g" />
-          <MacroInput name="proteinPer100g" label="protein/100g" />
-          <MacroInput name="fatPer100g" label="fat/100g" />
-          <button type="submit" className="btn-primary col-span-2">
-            Save food
-          </button>
-        </form>
+        <AddFoodForm />
       </details>
     </main>
-  );
-}
-
-function MacroInput({ name, label }: { name: string; label: string }) {
-  return (
-    <input
-      name={name}
-      type="text"
-      inputMode="decimal"
-      pattern={DECIMAL_PATTERN}
-      placeholder={label}
-      aria-label={label}
-      required
-      className="field min-w-0"
-    />
   );
 }
 
@@ -232,14 +182,14 @@ function Stat({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | null; // null shows a dash
   tone?: string;
 }) {
   return (
     <div>
       <dt className="eyebrow">{label}</dt>
       <dd className={`font-display text-lg font-semibold tabular-nums ${tone ?? ""}`}>
-        {value.toLocaleString("en")}
+        {value === null ? "–" : value.toLocaleString("en")}
       </dd>
     </div>
   );

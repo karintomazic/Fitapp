@@ -19,6 +19,16 @@ describe("sessionToken", () => {
     expect(sessionToken()).not.toBe(first);
   });
 
+  it("stays the same for the same password, so devices stay logged in", () => {
+    vi.stubEnv("APP_PASSWORD", "same");
+    const first = sessionToken();
+    vi.stubEnv("APP_PASSWORD", "other");
+    sessionToken();
+    vi.stubEnv("APP_PASSWORD", "same");
+
+    expect(sessionToken()).toBe(first);
+  });
+
   it("never contains the password itself", () => {
     vi.stubEnv("APP_PASSWORD", "secret-password");
     expect(sessionToken()).not.toContain("secret-password");

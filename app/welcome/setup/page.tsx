@@ -34,7 +34,8 @@ const SETTINGS: { name: string; value: React.ReactNode }[] = [
   },
   {
     name: "APP_PASSWORD",
-    value: "A password you choose. You type it once on your phone to log in.",
+    value:
+      "A long password you choose, at least 12 characters. You only type it once on your phone to log in, so it can be long.",
   },
   {
     name: "HEALTH_SYNC_TOKEN",
@@ -44,8 +45,8 @@ const SETTINGS: { name: string; value: React.ReactNode }[] = [
     name: "TIMEZONE",
     value: (
       <>
-        Your time zone, like <code className="font-mono">Europe/London</code>. It decides when
-        your day starts.
+        Your time zone, like <code className="font-mono">Europe/London</code>. It decides when your
+        day starts.
         <TimeZoneHint />
       </>
     ),
@@ -78,8 +79,20 @@ const TROUBLE = [
     a: "TIMEZONE has a typo. Fix it in Vercel under Settings → Environment Variables, then redeploy.",
   },
   {
+    q: "The deploy failed with “DATABASE_URL isn't set”",
+    a: "Fitapp can't find your database. Add DATABASE_URL with the connection string from Neon in Vercel under Settings → Environment Variables, then redeploy.",
+  },
+  {
     q: "I forgot my password",
     a: "Set a new APP_PASSWORD in Vercel under Settings → Environment Variables, then redeploy.",
+  },
+  {
+    q: "I lost my phone. How do I log it out?",
+    a: "Set a new APP_PASSWORD in Vercel and redeploy. Every device is logged out, and you log in again with the new password.",
+  },
+  {
+    q: "The login says “Too many wrong passwords”",
+    a: "After 5 wrong passwords, the login is locked for 15 minutes, so nobody can guess your password. Wait, then try again. Devices that are already logged in keep working.",
   },
   {
     q: "How do I redeploy?",
@@ -91,7 +104,10 @@ export default function Setup() {
   return (
     <main className="mx-auto flex w-full max-w-[848px] flex-1 flex-col gap-12 px-4 pt-[calc(env(safe-area-inset-top)+20px)] pb-12 sm:px-6">
       <header className="flex items-center justify-between gap-3">
-        <Link href="/welcome" className="flex items-center gap-2 font-display text-lg font-semibold">
+        <Link
+          href="/welcome"
+          className="flex items-center gap-2 font-display text-lg font-semibold"
+        >
           <Image src="/icon-192.png" alt="" width={28} height={28} className="rounded-lg" />
           Fitapp
         </Link>
@@ -106,24 +122,27 @@ export default function Setup() {
           Get your own Fitapp
         </h1>
         <p className="max-w-[600px] text-base leading-relaxed text-foreground/75">
-          Six steps, about 15 minutes. Do steps 1 to 3 on a computer, and the rest on your
-          iPhone. Everything you sign up for is free.
+          Six steps, about 15 minutes. Do steps 1 to 3 on a computer, and the rest on your iPhone.
+          Everything you sign up for is free.
         </p>
         <ul className="mt-2 flex flex-wrap gap-2">
-          {["iPhone and Apple Watch", "GitHub account", "Vercel account", "Neon account"].map((need) => (
-            <li key={need} className="glass-pill flex items-center gap-2 px-4 py-2 text-sm font-medium">
-              <CheckIcon />
-              {need}
-            </li>
-          ))}
+          {["iPhone and Apple Watch", "GitHub account", "Vercel account", "Neon account"].map(
+            (need) => (
+              <li
+                key={need}
+                className="glass-pill flex items-center gap-2 px-4 py-2 text-sm font-medium"
+              >
+                <CheckIcon />
+                {need}
+              </li>
+            ),
+          )}
         </ul>
       </div>
 
       <ol className="flex flex-col gap-4">
         <Step n={1} id="database" title="Create your database">
-          <p>
-            Your data lives in a free Postgres database on Neon, in your own account.
-          </p>
+          <p>Your data lives in a free Postgres database on Neon, in your own account.</p>
           <List>
             <li>
               Sign up at
@@ -142,8 +161,8 @@ export default function Setup() {
 
         <Step n={2} id="sync-key" title="Make your sync key">
           <p>
-            The Apple Shortcut sends this secret key with your Watch data, so only your iPhone
-            can write to your Fitapp. The key is made in your browser and never leaves it.
+            The Apple Shortcut sends this secret key with your Watch data, so only your iPhone can
+            write to your Fitapp. The key is made in your browser and never leaves it.
           </p>
           <SyncKeyGenerator />
           <p className="text-sm text-foreground/70">
@@ -153,16 +172,22 @@ export default function Setup() {
 
         <Step n={3} id="deploy" title="Deploy your copy">
           <p>
-            Vercel copies Fitapp into your GitHub account and runs it for you. On the first
-            deploy it also creates the tables in your database.
+            Vercel copies Fitapp into your GitHub account and runs it for you. On the first deploy
+            it also creates the tables in your database.
           </p>
           <div className="self-start">
             <PrimaryButton href={DEPLOY_URL}>Deploy to Vercel</PrimaryButton>
           </div>
           <List>
-            <li>Sign in with GitHub. If you don&apos;t have an account yet, you can make one there.</li>
-            <li>Click <b>Create</b> to make your copy of the code.</li>
-            <li>Fill in the four settings below, then click <b>Deploy</b>.</li>
+            <li>
+              Sign in with GitHub. If you don&apos;t have an account yet, you can make one there.
+            </li>
+            <li>
+              Click <b>Create</b> to make your copy of the code.
+            </li>
+            <li>
+              Fill in the four settings below, then click <b>Deploy</b>.
+            </li>
           </List>
           <dl className="flex flex-col gap-2">
             {SETTINGS.map((s) => (
@@ -195,8 +220,8 @@ export default function Setup() {
         <Step n={5} id="shortcut" title="Add the Apple Shortcut">
           <p>
             The Shortcut reads the calories you burned today and yesterday from Apple Health and
-            sends them to your Fitapp. Sending yesterday again fills in the last minutes of the
-            day, and catches up if a night was missed.
+            sends them to your Fitapp. Sending yesterday again fills in the last minutes of the day,
+            and catches up if a night was missed.
           </p>
           {SHORTCUT_URL ? (
             <div className="self-start">
@@ -218,8 +243,8 @@ export default function Setup() {
             </li>
             <li>
               In iPhone <b>Settings</b>, go to <b>Apps → Shortcuts → Advanced</b> and turn on{" "}
-              <b>Allow Sharing Large Amounts of Data</b>. A full day has hundreds of Health
-              records, and iOS blocks the sync without this. Fitapp still only receives the totals.
+              <b>Allow Sharing Large Amounts of Data</b>. A full day has hundreds of Health records,
+              and iOS blocks the sync without this. Fitapp still only receives the totals.
             </li>
             <li>
               Open the Shortcuts app and tap <b>Fitapp Sync</b> once. When it asks for Health
@@ -284,7 +309,10 @@ export default function Setup() {
         <Link href="/welcome" className="font-semibold text-mint-ink hover:underline">
           ← Back to Fitapp
         </Link>
-        <a href={GITHUB_URL} className="flex items-center gap-2 font-semibold text-mint-ink hover:underline">
+        <a
+          href={GITHUB_URL}
+          className="flex items-center gap-2 font-semibold text-mint-ink hover:underline"
+        >
           <GitHubIcon />
           Source on GitHub
         </a>
@@ -313,9 +341,7 @@ function Step({
         {n}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3 text-base leading-relaxed text-foreground/85">
-        <h2 className="pt-1 font-display text-xl font-semibold text-foreground">
-          {title}
-        </h2>
+        <h2 className="pt-1 font-display text-xl font-semibold text-foreground">{title}</h2>
         {children}
       </div>
     </li>

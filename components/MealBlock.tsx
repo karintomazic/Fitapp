@@ -1,6 +1,7 @@
 import { deleteFoodEntry, logFood } from "@/app/actions";
 import type { MealType } from "@/db/schema";
 import { round1 } from "@/lib/nutrition";
+import { DeleteButton } from "./DeleteButton";
 import { MacroTag } from "./MacroTag";
 
 type Food = { id: number; name: string };
@@ -53,9 +54,7 @@ export function MealBlock({
       )}
 
       <ul className="mt-3 flex flex-col gap-2">
-        {entries.length === 0 && (
-          <li className="px-1 text-xs text-muted">Nothing yet.</li>
-        )}
+        {entries.length === 0 && <li className="px-1 text-xs text-muted">Nothing yet.</li>}
         {entries.map((entry) => (
           <li
             key={entry.id}
@@ -69,16 +68,7 @@ export function MealBlock({
               <p className="text-xs text-muted">{entry.grams}g</p>
             </div>
             <span className="text-sm font-semibold tabular-nums">{entry.kcal}</span>
-            <form action={deleteFoodEntry}>
-              <input type="hidden" name="id" value={entry.id} />
-              <button
-                type="submit"
-                aria-label={`Delete ${entry.label}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-peach/15 hover:text-peach-ink"
-              >
-                ✕
-              </button>
-            </form>
+            <DeleteButton action={deleteFoodEntry} id={entry.id} label={`Delete ${entry.label}`} />
           </li>
         ))}
       </ul>

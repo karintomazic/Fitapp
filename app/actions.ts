@@ -4,45 +4,69 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import {
-  foodLog,
-  foods,
-  mealEnum,
-  profile,
-  weightLog,
-  type MealType,
-} from "@/db/schema";
+import { foodLog, foods, mealEnum, profile, weightLog, type MealType } from "@/db/schema";
 import { PROFILE_ID } from "@/lib/goals";
 import { requireSession } from "@/lib/session";
 import { parseDecimal } from "@/lib/parseDecimal";
 import { todayLocal } from "@/lib/date";
 import { macrosForGrams } from "@/lib/nutrition";
 
-export async function addFood(formData: FormData) {
+// What the food form shows after saving: a confirmation, or what went wrong.
+// On an error it also gets back what was typed, so nothing has to be typed again.
+export type AddFoodResult = {
+  status: "saved" | "error";
+  message: string;
+  values?: Record<string, string>;
+};
+
+const FOOD_FIELDS = ["name", "kcalPer100g", "carbsPer100g", "proteinPer100g", "fatPer100g"];
+
+export async function addFood(
+  _previous: AddFoodResult | null,
+  formData: FormData,
+): Promise<AddFoodResult> {
   await requireSession();
 
-  const name = String(formData.get("name") ?? "").trim();
-  const kcalPer100g = parseDecimal(String(formData.get("kcalPer100g") ?? ""));
-  const carbsPer100g = parseDecimal(String(formData.get("carbsPer100g") ?? ""));
-  const proteinPer100g = parseDecimal(String(formData.get("proteinPer100g") ?? ""));
-  const fatPer100g = parseDecimal(String(formData.get("fatPer100g") ?? ""));
+  const typed = Object.fromEntries(
+    FOOD_FIELDS.map((field) => [field, String(formData.get(field) ?? "").trim()]),
+  );
+  const name = typed.name;
+  const kcalPer100g = parseDecimal(typed.kcalPer100g);
+  const carbsPer100g = parseDecimal(typed.carbsPer100g);
+  const proteinPer100g = parseDecimal(typed.proteinPer100g);
+  const fatPer100g = parseDecimal(typed.fatPer100g);
 
-  if (
-    !name ||
-    !Number.isFinite(kcalPer100g) ||
-    !Number.isFinite(carbsPer100g) ||
-    !Number.isFinite(proteinPer100g) ||
-    !Number.isFinite(fatPer100g)
-  ) {
-    return;
+  if (!name) {
+    return { status: "error", message: "Give the food a name.", values: typed };
   }
 
-  await db
+  const numbers = [kcalPer100g, carbsPer100g, proteinPer100g, fatPer100g];
+  const allFilledIn = FOOD_FIELDS.slice(1).every((field) => typed[field] !== "");
+  if (!allFilledIn || numbers.some((value) => !Number.isFinite(value) || value < 0)) {
+    return {
+      status: "error",
+      message: "Fill in all four numbers per 100 g, like 12 or 12.5.",
+      values: typed,
+    };
+  }
+
+  // returning() gives back the new row, or nothing when the name already exists
+  const inserted = await db
     .insert(foods)
     .values({ name, kcalPer100g, carbsPer100g, proteinPer100g, fatPer100g })
-    .onConflictDoNothing({ target: foods.name });
+    .onConflictDoNothing({ target: foods.name })
+    .returning({ id: foods.id });
+
+  if (inserted.length === 0) {
+    return {
+      status: "error",
+      message: `“${name}” is already in your library. Use a different name.`,
+      values: typed,
+    };
+  }
 
   revalidatePath("/");
+  return { status: "saved", message: `Saved ${name}.` };
 }
 
 export async function deleteFood(formData: FormData) {
@@ -65,7 +89,8 @@ export async function logFood(formData: FormData) {
   const grams = Number(formData.get("grams"));
   const meal = String(formData.get("meal") ?? "");
 
-  if (!Number.isFinite(foodId) || !Number.isFinite(grams) || grams <= 0) {
+  // at least 1 g after rounding, so 0.3 doesn't become an empty 0 g entry
+  if (!Number.isFinite(foodId) || !Number.isFinite(grams) || Math.round(grams) < 1) {
     return;
   }
   if (!mealEnum.enumValues.includes(meal as MealType)) {
@@ -104,43 +129,36 @@ export async function deleteFoodEntry(formData: FormData) {
   revalidatePath("/");
 }
 
-// Blank fields mean "leave unchanged" rather than "clear" — the morning
-// weight is often logged hours before the evening one.
+// The form shows today's saved weights, so whatever is in a field when it's
+// saved is what's kept: an emptied field removes that weight, and with both
+// empty the day is removed.
+function weightField(formData: FormData, field: string) {
+  const raw = String(formData.get(field) ?? "").trim();
+  return raw === "" ? null : parseDecimal(raw);
+}
+
+function isValidWeight(kg: number | null) {
+  return kg === null || (Number.isFinite(kg) && kg > 0);
+}
+
 export async function logWeight(formData: FormData) {
   await requireSession();
 
-  const morningRaw = String(formData.get("morningKg") ?? "").trim();
-  const eveningRaw = String(formData.get("eveningKg") ?? "").trim();
-  const morningKg = morningRaw === "" ? undefined : parseDecimal(morningRaw);
-  const eveningKg = eveningRaw === "" ? undefined : parseDecimal(eveningRaw);
-
-  if (morningKg === undefined && eveningKg === undefined) {
-    return;
-  }
-  if (
-    (morningKg !== undefined && !Number.isFinite(morningKg)) ||
-    (eveningKg !== undefined && !Number.isFinite(eveningKg))
-  ) {
+  const morningKg = weightField(formData, "morningKg");
+  const eveningKg = weightField(formData, "eveningKg");
+  if (!isValidWeight(morningKg) || !isValidWeight(eveningKg)) {
     return;
   }
 
   const date = todayLocal();
-  const [existing] = await db
-    .select()
-    .from(weightLog)
-    .where(eq(weightLog.date, date))
-    .limit(1);
-
-  const nextMorningKg = morningKg ?? existing?.morningKg ?? null;
-  const nextEveningKg = eveningKg ?? existing?.eveningKg ?? null;
-
-  await db
-    .insert(weightLog)
-    .values({ date, morningKg: nextMorningKg, eveningKg: nextEveningKg })
-    .onConflictDoUpdate({
+  if (morningKg === null && eveningKg === null) {
+    await db.delete(weightLog).where(eq(weightLog.date, date));
+  } else {
+    await db.insert(weightLog).values({ date, morningKg, eveningKg }).onConflictDoUpdate({
       target: weightLog.date,
-      set: { morningKg: nextMorningKg, eveningKg: nextEveningKg },
+      set: { morningKg, eveningKg },
     });
+  }
 
   revalidatePath("/weight");
 }

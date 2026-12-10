@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   currentWeekLocal,
+  datesInCurrentMonthLocal,
   datesInMonth,
   longDayLabel,
   mondayOffset,
@@ -23,6 +24,36 @@ describe("todayLocal", () => {
     vi.setSystemTime(new Date("2026-11-14T23:30:00Z"));
 
     expect(todayLocal()).toBe("2026-11-15");
+  });
+});
+
+describe("datesInCurrentMonthLocal", () => {
+  it("lists every day from the 1st through today", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-03T10:00:00Z"));
+
+    expect(datesInCurrentMonthLocal()).toEqual(["2026-11-01", "2026-11-02", "2026-11-03"]);
+  });
+
+  it("doesn't skip the day the clocks go forward", () => {
+    // 00:30 on 29 March 2027 in Ljubljana; 28 March only had 23 hours
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-03-28T22:30:00Z"));
+
+    const dates = datesInCurrentMonthLocal();
+    expect(dates).toHaveLength(29);
+    expect(dates.slice(-3)).toEqual(["2027-03-27", "2027-03-28", "2027-03-29"]);
+  });
+
+  it("doesn't repeat a day when the clocks go back", () => {
+    // 23:30 on 31 October 2027 in Ljubljana; that day had 25 hours
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-10-31T22:30:00Z"));
+
+    const dates = datesInCurrentMonthLocal();
+    expect(dates).toHaveLength(31);
+    expect(new Set(dates).size).toBe(31);
+    expect(dates.slice(-2)).toEqual(["2027-10-30", "2027-10-31"]);
   });
 });
 

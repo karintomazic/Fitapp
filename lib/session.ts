@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "fitapp_session";
@@ -8,12 +8,23 @@ function sha256(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+// remembered, because scrypt is slow on purpose and the cookie is checked
+// on every page
+let cachedToken: { password: string; token: string } | null = null;
+
 // The cookie holds a hash of APP_PASSWORD, so changing the password logs
-// out every device. Returns null when no password is configured.
+// out every device. scrypt is a slow hash: if someone ever copied the
+// cookie, guessing the password from it would take far too long.
+// Returns null when no password is configured.
 export function sessionToken() {
   const password = process.env.APP_PASSWORD;
   if (!password) return null;
-  return sha256(`fitapp-session:${password}`);
+
+  if (cachedToken?.password !== password) {
+    const token = scryptSync(password, "fitapp-session", 32).toString("hex");
+    cachedToken = { password, token };
+  }
+  return cachedToken.token;
 }
 
 function safeEqual(a: string, b: string) {

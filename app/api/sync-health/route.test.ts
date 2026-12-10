@@ -66,18 +66,14 @@ describe("POST /api/sync-health", () => {
   });
 
   it("returns 400 for a date that doesn't exist", async () => {
-    const response = await POST(
-      syncRequest({ date: "2026-02-31", activeKcal: 1, basalKcal: 1 }),
-    );
+    const response = await POST(syncRequest({ date: "2026-02-31", activeKcal: 1, basalKcal: 1 }));
 
     expect(response.status).toBe(400);
     expect(values).not.toHaveBeenCalled();
   });
 
   it("returns 400 for a date in the wrong format", async () => {
-    const response = await POST(
-      syncRequest({ date: "14.11.2026", activeKcal: 1, basalKcal: 1 }),
-    );
+    const response = await POST(syncRequest({ date: "14.11.2026", activeKcal: 1, basalKcal: 1 }));
 
     expect(response.status).toBe(400);
   });
@@ -88,6 +84,15 @@ describe("POST /api/sync-health", () => {
     );
 
     expect(response.status).toBe(400);
+  });
+
+  it("returns 400 for negative calories", async () => {
+    const response = await POST(
+      syncRequest({ date: "2026-11-14", activeKcal: -50, basalKcal: 1500 }),
+    );
+
+    expect(response.status).toBe(400);
+    expect(values).not.toHaveBeenCalled();
   });
 
   it("returns 400 when the body isn't JSON", async () => {
