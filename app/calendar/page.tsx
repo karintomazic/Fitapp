@@ -53,7 +53,7 @@ export default async function Calendar({
   // ?day=YYYY-MM-DD picks the day shown under the grid.
   const monthParam = typeof params.month === "string" ? params.month : "";
 
-  // if ti has teh right shape and is not in the future
+  // only if it has the right shape and isn't in the future
   const month =
     /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) && monthParam <= currentMonth
       ? monthParam

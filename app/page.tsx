@@ -12,6 +12,7 @@ import { MealBlock } from "@/components/MealBlock";
 import { MacroRing } from "@/components/MacroRing";
 import { WeekStrip } from "@/components/WeekStrip";
 import { AddFoodForm } from "@/components/AddFoodForm";
+import { DeleteButton } from "@/components/DeleteButton";
 import { deleteFood } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -182,16 +183,7 @@ export default async function Home() {
               <span className="text-xs tabular-nums text-muted">
                 {food.kcalPer100g} kcal/100g
               </span>
-              <form action={deleteFood}>
-                <input type="hidden" name="id" value={food.id} />
-                <button
-                  type="submit"
-                  aria-label={`Remove ${food.name}`}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-peach/15 hover:text-peach-ink"
-                >
-                  ✕
-                </button>
-              </form>
+              <DeleteButton action={deleteFood} id={food.id} label={`Remove ${food.name}`} />
             </li>
           ))}
         </ul>

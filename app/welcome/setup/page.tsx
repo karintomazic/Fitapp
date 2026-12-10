@@ -78,6 +78,10 @@ const TROUBLE = [
     a: "TIMEZONE has a typo. Fix it in Vercel under Settings → Environment Variables, then redeploy.",
   },
   {
+    q: "The deploy failed with “DATABASE_URL isn't set”",
+    a: "Fitapp can't find your database. Add DATABASE_URL with the connection string from Neon in Vercel under Settings → Environment Variables, then redeploy.",
+  },
+  {
     q: "I forgot my password",
     a: "Set a new APP_PASSWORD in Vercel under Settings → Environment Variables, then redeploy.",
   },

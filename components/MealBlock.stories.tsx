@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { deleteFoodEntry, logFood } from "@/app/actions";
 import { MealBlock } from "./MealBlock";
 
@@ -44,11 +44,42 @@ export const LogAFood: Story = {
   },
 };
 
+// ✕ asks first, and only "Delete" removes the entry
 export const DeleteAnEntry: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Delete Apple" }));
+    await expect(deleteFoodEntry).not.toHaveBeenCalled();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Yes, delete Apple" }));
     await expect(deleteFoodEntry).toHaveBeenCalled();
+  },
+};
+
+// Cancel keeps the entry and puts focus back on the ✕
+export const CancelDeleting: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Delete Apple" }));
+    await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(deleteFoodEntry).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Delete Apple" })).toHaveFocus(),
+    );
+  },
+};
+
+// Escape works like Cancel
+export const EscapeCancels: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Delete Apple" }));
+    await userEvent.keyboard("{Escape}");
+
+    await expect(canvas.queryByRole("button", { name: "Cancel" })).toBeNull();
+    await expect(deleteFoodEntry).not.toHaveBeenCalled();
   },
 };
 

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SyncKeyGenerator } from "./SetupTools";
 
 describe("SyncKeyGenerator", () => {
@@ -36,5 +36,18 @@ describe("SyncKeyGenerator", () => {
     expect(await navigator.clipboard.readText()).toBe(key);
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Sync key copied");
+  });
+
+  it("says so when the browser blocks the clipboard", async () => {
+    const user = userEvent.setup();
+    render(<SyncKeyGenerator />);
+    await user.click(screen.getByRole("button", { name: "Make my sync key" }));
+    // userEvent.setup() put a fake clipboard in place; make it refuse
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("blocked"));
+
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't copy the key");
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
   });
 });
